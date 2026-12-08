@@ -56,6 +56,66 @@ describe('dictionaryApiProvider.lookup', () => {
     });
   });
 
+  it('merges repeated parts of speech and drops duplicate definitions', async () => {
+    stubFetch(
+      okJson([
+        {
+          word: 'stays',
+          meanings: [
+            {
+              partOfSpeech: 'noun',
+              definitions: [{ definition: 'A halt' }, { definition: 'A halt' }],
+            },
+            { partOfSpeech: 'verb', definitions: [{ definition: 'To prop' }] },
+          ],
+        },
+        {
+          word: 'stays',
+          meanings: [
+            {
+              partOfSpeech: 'noun',
+              definitions: [
+                { definition: 'A halt' },
+                { definition: 'A corset' },
+              ],
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(await dictionaryApiProvider.lookup('stays')).toEqual({
+      status: 'found',
+      entries: [
+        {
+          word: 'stays',
+          partOfSpeech: 'noun',
+          definitions: ['A halt', 'A corset'],
+        },
+        { word: 'stays', partOfSpeech: 'verb', definitions: ['To prop'] },
+      ],
+    });
+  });
+
+  it('omits a part of speech that has no definitions', async () => {
+    stubFetch(
+      okJson([
+        {
+          word: 'run',
+          meanings: [
+            { partOfSpeech: 'adverb', definitions: [] },
+            { partOfSpeech: 'noun', definitions: [{ definition: 'A jog' }] },
+          ],
+        },
+      ]),
+    );
+
+    expect(await dictionaryApiProvider.lookup('run')).toEqual({
+      status: 'found',
+      entries: [{ word: 'run', partOfSpeech: 'noun', definitions: ['A jog'] }],
+    });
+  });
+
   it('returns not-found on 404', async () => {
     stubFetch({ ok: false, status: 404 });
     expect(await dictionaryApiProvider.lookup('zzzz')).toEqual({

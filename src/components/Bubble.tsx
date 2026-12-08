@@ -1,7 +1,7 @@
 import './bubble.css';
 import type { BubbleState } from './bubbleState';
 
-const MAX_DEFINITIONS = 3;
+const MAX_DEFINITIONS = 2;
 
 type BubbleProps = {
   state: BubbleState;
@@ -23,23 +23,15 @@ function Body({ state }: { state: BubbleState }) {
     case 'found':
       return (
         <>
-          {state.entries.map((entry, entryIndex) => (
-            // Index is a tiebreaker only: the API can repeat an entry.
-            <section
-              className="vl-entry"
-              key={`${entryIndex}:${entry.partOfSpeech}:${entry.definitions[0]}`}
-            >
-              <p>
-                <span className="vl-word">{entry.word}</span>
-                <span className="vl-pos">{entry.partOfSpeech}</span>
-              </p>
+          <p className="vl-word">{state.entries[0]?.word}</p>
+          {state.entries.map((entry) => (
+            <section className="vl-entry" key={entry.partOfSpeech}>
+              <p className="vl-pos">{entry.partOfSpeech}</p>
               <ol className="vl-definitions">
                 {entry.definitions
                   .slice(0, MAX_DEFINITIONS)
-                  .map((definition, definitionIndex) => (
-                    <li key={`${definitionIndex}:${definition}`}>
-                      {definition}
-                    </li>
+                  .map((definition) => (
+                    <li key={definition}>{definition}</li>
                   ))}
               </ol>
             </section>

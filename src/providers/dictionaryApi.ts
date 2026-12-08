@@ -6,6 +6,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+// The API repeats a part of speech across homographs ("stays" returns three
+// noun entries); one entry per part of speech keeps the result readable.
+// Assumes every entry is for the same word, which holds for this endpoint.
+function mergeByPartOfSpeech(entries: WordEntry[]): WordEntry[] {
+  const merged = new Map<string, WordEntry>();
+  for (const entry of entries) {
+    const existing = merged.get(entry.partOfSpeech);
+    if (!existing) {
+      merged.set(entry.partOfSpeech, {
+        ...entry,
+        definitions: [...new Set(entry.definitions)],
+      });
+      continue;
+    }
+    for (const definition of entry.definitions) {
+      if (!existing.definitions.includes(definition)) {
+        existing.definitions.push(definition);
+      }
+    }
+  }
+  return [...merged.values()].filter((entry) => entry.definitions.length > 0);
+}
+
 function toEntries(body: unknown): WordEntry[] {
   if (!Array.isArray(body)) return [];
   const entries: WordEntry[] = [];
@@ -30,7 +53,7 @@ function toEntries(body: unknown): WordEntry[] {
       });
     }
   }
-  return entries;
+  return mergeByPartOfSpeech(entries);
 }
 
 export const dictionaryApiProvider: DictionaryProvider = {
