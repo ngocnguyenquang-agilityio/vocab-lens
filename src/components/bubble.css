@@ -21,10 +21,8 @@
   margin: 0;
 }
 
-.vl-entry + .vl-entry {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid #e6e6e6;
+.vl-entry {
+  margin-top: 6px;
 }
 
 .vl-word {
@@ -32,7 +30,6 @@
 }
 
 .vl-pos {
-  margin-left: 6px;
   color: #666;
   font-style: italic;
 }
